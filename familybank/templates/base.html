@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FamilyBank{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand">
+            <a href="{% url 'dashboard' %}">FamilyBank</a>
+            <span class="brand-subtitle">Control familiar de finanzas con estilo blog</span>
+        </div>
+        <div class="header-actions">
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar tema">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-label">Modo oscuro</span>
+            </button>
+            <nav class="main-nav">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'movimiento_crear' %}">Nuevo</a>
+                    <a href="{% url 'logout' %}">Salir</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Entrar</a>
+                    <a href="{% url 'signup' %}">Registrar</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="page-shell">
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'core/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

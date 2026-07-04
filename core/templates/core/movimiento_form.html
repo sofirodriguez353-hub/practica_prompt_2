@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} | FamilyBank{% endblock %}
+{% block content %}
+<div class="form-shell">
+    <div class="form-card">
+        <h1>{{ titulo }}</h1>
+        <form method="post" id="movimiento-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="field-grid">
+                <div class="field-group">
+                    <label>Cuenta</label>
+                    {{ form.cuenta }}
+                </div>
+                <div class="field-group">
+                    <label>Categoría</label>
+                    {{ form.categoria }}
+                </div>
+                <div class="field-group">
+                    <label>Tipo</label>
+                    {{ form.tipo }}
+                </div>
+                <div class="field-group">
+                    <label>Monto</label>
+                    {{ form.monto }}
+                </div>
+                <div class="field-group">
+                    <label>Fecha</label>
+                    {{ form.fecha }}
+                </div>
+                <div class="field-group full-width">
+                    <label>Descripción</label>
+                    {{ form.descripcion }}
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Guardar</button>
+                <a href="{% url 'dashboard' %}" class="btn-tertiary">Cancelar</a>
+            </div>
+            <div class="real-time-summary">
+                <p>Total estimado: <strong id="live-total">€0.00</strong></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const montoInput = document.querySelector('#id_monto');
+const tipoInput = document.querySelector('#id_tipo');
+const liveTotal = document.querySelector('#live-total');
+
+function actualizarTotal() {
+    const monto = parseFloat(montoInput.value) || 0;
+    const tipo = tipoInput.value;
+    const signo = tipo === 'gasto' ? -1 : 1;
+    const valor = monto * signo;
+    liveTotal.textContent = `€${valor.toFixed(2)}`;
+}
+
+if (montoInput && tipoInput) {
+    montoInput.addEventListener('input', actualizarTotal);
+    tipoInput.addEventListener('change', actualizarTotal);
+    actualizarTotal();
+}
+</script>
+{% endblock %}

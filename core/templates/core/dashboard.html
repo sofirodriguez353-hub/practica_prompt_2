@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | FamilyBank{% endblock %}
+{% block content %}
+<div class="dashboard-grid">
+    <section class="overview-panel">
+        <div class="overview-card balance-card">
+            <h2>Saldo actual</h2>
+            <p class="amount">€{{ saldo|floatformat:2 }}</p>
+        </div>
+        <div class="overview-card summary-card">
+            <div>
+                <span>Ingresos</span>
+                <strong>€{{ ingresos|floatformat:2 }}</strong>
+            </div>
+            <div>
+                <span>Gastos</span>
+                <strong>€{{ gastos|floatformat:2 }}</strong>
+            </div>
+        </div>
+    </section>
+    <section class="feed-panel">
+        <div class="feed-header">
+            <h1>Feed financiero</h1>
+            <a href="{% url 'movimiento_crear' %}" class="btn-secondary">Añadir movimiento</a>
+        </div>
+        {% if movimientos %}
+            <div class="timeline">
+                {% for movimiento in movimientos %}
+                    <article class="timeline-item {{ movimiento.tipo }}">
+                        <div class="timeline-date">{{ movimiento.fecha|date:'d M Y H:i' }}</div>
+                        <div class="timeline-card">
+                            <div class="timeline-card-body">
+                                <span class="tag {{ movimiento.tipo }}">{{ movimiento.get_tipo_display }}</span>
+                                <h3>{{ movimiento.categoria.nombre if movimiento.categoria else 'Sin categoría' }}</h3>
+                                <p>{{ movimiento.descripcion }}</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <strong>€{{ movimiento.monto|floatformat:2 }}</strong>
+                                <span>{{ movimiento.cuenta.nombre }}</span>
+                                <div class="action-links">
+                                    <a href="{% url 'movimiento_editar' movimiento.pk %}">Editar</a>
+                                    <a href="{% url 'movimiento_eliminar' movimiento.pk %}">Eliminar</a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No hay movimientos</h2>
+                <p>Empieza agregando tu primer ingreso o gasto para ver el feed.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
